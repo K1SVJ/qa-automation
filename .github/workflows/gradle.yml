@@ -24,7 +24,5 @@ jobs:
       - name: Wait for SUT to start
         run: sleep 10
 
-      - name: Build with Gradle
-        uses: gradle/gradle-build-action@v2
-        with:
-          arguments: test
+      - name: Run tests
+        run: chmod +x gradlew && ./gradlew test
