@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -42,21 +43,30 @@ public class OrderCardTest {
     public void shouldSubmitOrderFormSuccessfully() {
         driver.get("http://localhost:9999");
 
-        // Заполняем форму
-        driver.findElement(By.cssSelector("input[name='name']")).sendKeys("Иван Иванов");
-        driver.findElement(By.cssSelector("input[name='phone']")).sendKeys("+79999999999");
+
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("[data-test-id='name']")
+        ));
+
+
+        driver.findElement(By.cssSelector("[data-test-id='name'] input")).sendKeys("Иван Иванов");
+        driver.findElement(By.cssSelector("[data-test-id='phone'] input")).sendKeys("+79999999999");
 
 
         driver.findElement(By.cssSelector(".checkbox__box")).click();
 
+
         driver.findElement(By.cssSelector("button")).click();
 
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        var success = wait.until(ExpectedConditions.visibilityOfElementLocated(
+        WebElement success = wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.cssSelector("[data-test-id='order-success']")
         ));
-
-        assertTrue(success.isDisplayed());
+        String text = success.getText();
+        assertTrue(
+                text.contains("Заказ") || text.contains("успешно") || text.contains("оформлен"),
+                "Ожидалось сообщение об успешном заказе, получено: " + text
+        );
     }
 }
